@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Aventura Segura | Seguros Bolívar</title>
+<style>
+/* ── RESET ── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#f5f7f5;color:#1a1a1a;line-height:1.5}
+button{font-family:inherit;cursor:pointer;border:none;background:none}
+input,select{font-family:inherit;font-size:1rem}
+:focus-visible{outline:3px solid #F9A825;outline-offset:2px;border-radius:4px}
+
+/* ── LAYOUT ── */
+.container{width:100%;max-width:1200px;margin:0 auto;padding:0 24px}
+.page{display:none;min-height:100vh;flex-direction:column}
+.page.active{display:flex}
+
+/* ── NAV ── */
+.nav{background:#1B5E20;height:64px;display:flex;align-items:center;
+  box-shadow:0 2px 8px rgba(0,0,0,.2);position:sticky;top:0;z-index:100;flex-shrink:0}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;width:100%}
+.brand{display:flex;align-items:center;gap:10px}
+.brand-name{font-size:1.125rem;font-weight:700;color:#fff}
+.badges{display:flex;gap:8px;flex-wrap:wrap}
+.badge{padding:3px 14px;border-radius:9999px;font-size:.75rem;font-weight:600;
+  background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.25)}
+.badge-accent{background:#F9A825;color:#1a1a1a;border-color:#c67c00}
+
+/* ── BUTTONS ── */
+.btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:14px 32px;background:#F9A825;color:#1a1a1a;border-radius:9999px;
+  font-size:1rem;font-weight:700;border:none;cursor:pointer;
+  box-shadow:0 4px 16px rgba(249,168,37,.4);transition:all 150ms ease;min-height:52px}
+.btn-primary:hover{background:#c67c00;transform:translateY(-2px)}
+.btn-secondary{display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:14px 32px;background:#1B5E20;color:#fff;border-radius:9999px;
+  font-size:1rem;font-weight:700;border:none;cursor:pointer;
+  box-shadow:0 4px 12px rgba(27,94,32,.3);transition:all 150ms ease;min-height:52px}
+.btn-secondary:hover{background:#2e7d32;transform:translateY(-2px)}
+.btn-outline{display:inline-flex;align-items:center;justify-content:center;
+  padding:12px 24px;background:transparent;border:2px solid #c8d8c8;
+  border-radius:9999px;font-size:.9375rem;font-weight:500;color:#4a5e4a;
+  cursor:pointer;transition:all 150ms;min-height:44px}
+.btn-outline:hover{border-color:#2e7d32;color:#1B5E20}
+.btn-full{width:100%}
+
+/* ── WIZARD CARD ── */
+.wizard-wrap{flex:1;display:flex;justify-content:center;padding:48px 16px;background:#f5f7f5}
+.wizard-card{width:100%;max-width:520px;background:#fff;border-radius:16px;
+  box-shadow:0 10px 30px rgba(0,0,0,.08);padding:40px;border-top:4px solid #1B5E20;
+  align-self:flex-start}
+
+/* ── PROGRESS ── */
+.progress-wrap{margin-bottom:24px}
+.progress-row{display:flex;justify-content:space-between;margin-bottom:6px}
+.progress-step{font-size:.875rem;font-weight:600;color:#1B5E20}
+.progress-label{font-size:.875rem;color:#4a5e4a}
+.progress-track{height:6px;background:#c8d8c8;border-radius:9999px;overflow:hidden}
+.progress-fill{height:100%;background:linear-gradient(90deg,#1B5E20,#2e7d32);
+  border-radius:9999px;transition:width 400ms ease}
+
+/* ── FORM ── */
+.field-group{display:flex;flex-direction:column;gap:4px;margin-bottom:18px}
+.field-label{font-size:.875rem;font-weight:600;color:#1a1a1a}
+.field-input{width:100%;padding:10px 16px;border:2px solid #c8d8c8;border-radius:8px;
+  color:#1a1a1a;background:#fff;min-height:44px;outline:none;
+  transition:border-color 150ms;font-size:1rem}
+.field-input:focus{border-color:#1B5E20;box-shadow:0 0 0 3px rgba(27,94,32,.15)}
+.field-input.error{border-color:#c62828}
+.field-input.error:focus{box-shadow:0 0 0 3px rgba(198,40,40,.15)}
+.field-error{font-size:.75rem;color:#c62828;font-weight:500;margin-top:2px}
+.city-select{appearance:none;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%234a5e4a'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;
+  background-size:20px;padding-right:36px}
+.req{color:#c62828;margin-left:2px}
+
+/* ── SPORT CARDS ── */
+.sports-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.sport-card{display:flex;flex-direction:column;align-items:center;gap:6px;
+  padding:16px 8px;border-radius:12px;cursor:pointer;
+  border:2px solid #c8d8c8;background:#fff;
+  transition:all 150ms;min-height:80px;min-width:44px}
+.sport-card:hover{border-color:#2e7d32;transform:translateY(-2px)}
+.sport-card.selected{border-color:#F9A825;background:#fffbea;
+  box-shadow:0 0 0 3px rgba(249,168,37,.2)}
+.sport-emoji{font-size:1.625rem}
+.sport-label{font-size:.75rem;font-weight:600;color:#1a1a1a}
+.sport-card.selected .sport-label{color:#1B5E20}
+
+/* ── PRICE BOX ── */
+.price-box{background:linear-gradient(135deg,#1B5E20,#2e7d32);border-radius:12px;
+  padding:24px;text-align:center;color:#fff;margin-bottom:24px}
+.price-label-sm{font-size:.75rem;color:rgba(255,255,255,.8);
+  text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.price-display{font-size:3rem;font-weight:900;color:#F9A825;line-height:1.1;margin-bottom:12px}
+.price-tags{display:flex;justify-content:center;flex-wrap:wrap;gap:8px}
+.price-tag{padding:3px 14px;background:rgba(255,255,255,.15);
+  border-radius:9999px;font-size:.8125rem;color:#fff;font-weight:500}
+
+/* ── COVERAGE NOTE ── */
+.coverage-note{display:flex;align-items:flex-start;gap:8px;padding:14px;
+  background:#f0f9f0;border-radius:8px;border:1px solid rgba(46,125,50,.2);
+  margin-bottom:20px;font-size:.875rem;color:#4a5e4a;line-height:1.7}
+
+/* ── LANDING ── */
+.hero{background:linear-gradient(160deg,#1B5E20 0%,#0d3b11 100%);
+  color:#fff;padding:80px 0;position:relative;overflow:hidden;flex-shrink:0}
+.hero-tag{display:inline-flex;align-items:center;padding:4px 16px;
+  background:rgba(249,168,37,.2);border:1px solid rgba(249,168,37,.4);
+  border-radius:9999px;font-size:.875rem;color:#ffd54f;font-weight:500;margin-bottom:20px}
+.hero-title{font-size:clamp(2.5rem,7vw,3.5rem);font-weight:900;line-height:1.1;
+  margin-bottom:20px;max-width:680px}
+.hero-accent{color:#F9A825}
+.hero-sub{font-size:1.125rem;line-height:1.7;color:rgba(255,255,255,.87);
+  margin-bottom:32px;max-width:560px}
+.hero-coverage{color:#F9A825;font-size:1.25rem}
+.hero-note{font-size:.875rem;color:rgba(255,255,255,.55);margin-top:12px}
+.hero-decor{position:absolute;right:-120px;top:-80px;width:500px;height:500px;
+  border-radius:50%;background:radial-gradient(circle,rgba(249,168,37,.1) 0%,transparent 70%);
+  pointer-events:none}
+
+.benefits{padding:72px 0;background:#f5f7f5;flex-shrink:0}
+.section-title{font-size:2rem;color:#1B5E20;margin-bottom:8px;text-align:center}
+.section-sub{color:#4a5e4a;text-align:center;margin-bottom:48px}
+.benefits-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.benefit-card{background:#fff;border-radius:12px;padding:32px;text-align:center;
+  box-shadow:0 2px 8px rgba(27,94,32,.1);border:1px solid #c8d8c8;
+  transition:transform 200ms}
+.benefit-card:hover{transform:translateY(-4px)}
+.benefit-icon{width:64px;height:64px;background:linear-gradient(135deg,#2e7d32,#1B5E20);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  margin:0 auto 20px;font-size:1.75rem}
+.benefit-title{font-size:1.125rem;font-weight:600;color:#1B5E20;margin-bottom:8px}
+.benefit-desc{font-size:.9375rem;color:#4a5e4a;line-height:1.7}
+
+.sports-section{padding:56px 0;background:#1B5E20;flex-shrink:0}
+.sports-section .section-title{color:#fff}
+.sports-showcase{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.sport-showcase-item{display:flex;flex-direction:column;align-items:center;gap:6px;
+  padding:24px 16px;background:rgba(255,255,255,.1);border-radius:12px;
+  border:1px solid rgba(255,255,255,.2)}
+.sport-showcase-emoji{font-size:2rem}
+.sport-showcase-label{font-size:1rem;font-weight:700;color:#fff}
+.sport-showcase-sub{font-size:.75rem;color:rgba(255,255,255,.7);text-align:center}
+
+.cta-section{padding:72px 0;background:#f5f7f5;flex-shrink:0}
+.cta-card{background:linear-gradient(135deg,#1B5E20,#2e7d32);border-radius:16px;
+  padding:56px 40px;text-align:center;color:#fff;
+  box-shadow:0 10px 30px rgba(27,94,32,.2)}
+.cta-card-title{font-size:2rem;margin-bottom:12px;color:#fff}
+.cta-card-text{font-size:1.125rem;color:rgba(255,255,255,.87);margin-bottom:32px}
+
+.site-footer{background:#0d3b11;padding:20px 0;flex-shrink:0;margin-top:auto}
+.footer-text{font-size:.75rem;color:rgba(255,255,255,.5);text-align:center;line-height:1.7}
+
+/* ── SUCCESS ── */
+.success-check{width:72px;height:72px;background:linear-gradient(135deg,#2e7d32,#388e3c);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  margin:0 auto 12px;font-size:2rem;color:#fff}
+.success-label{font-size:1rem;font-weight:600;color:#2e7d32;text-align:center}
+.quote-id{font-size:1.375rem;font-weight:900;color:#1B5E20;text-align:center;
+  letter-spacing:.04em;word-break:break-all;margin-bottom:4px}
+.quote-note{font-size:.8125rem;color:#4a5e4a;text-align:center}
+.summary-box{background:#f5f7f5;border-radius:8px;padding:16px}
+.summary-title{font-size:.75rem;font-weight:600;color:#4a5e4a;
+  text-transform:uppercase;letter-spacing:.05em;margin-bottom:12px}
+.summary-grid{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:.875rem}
+.summary-key{color:#4a5e4a}
+.summary-val{font-weight:600}
+.coverages-box{border:1px solid #c8d8c8;border-radius:8px;padding:16px}
+.coverages-title{font-size:.75rem;font-weight:600;color:#1B5E20;
+  text-transform:uppercase;letter-spacing:.04em;margin-bottom:12px}
+.coverage-item{display:flex;align-items:center;gap:8px;
+  margin-bottom:8px;font-size:.875rem;color:#1a1a1a}
+.coverage-check{color:#2e7d32;font-weight:700;flex-shrink:0}
+.contact-note{display:flex;align-items:flex-start;gap:10px;padding:14px;
+  background:rgba(27,94,32,.06);border-radius:8px;border-left:3px solid #1B5E20;
+  font-size:.875rem;color:#4a5e4a;line-height:1.7}
+.success-price-box{display:flex;flex-direction:column;align-items:center;gap:4px;
+  padding:16px;background:#f0f9f0;border-radius:12px;
+  border:1px solid rgba(46,125,50,.2)}
+.success-price-label{font-size:.75rem;color:#4a5e4a;text-transform:uppercase;letter-spacing:.05em}
+.success-price{font-size:2rem;font-weight:900;color:#1B5E20}
+
+/* ── RESPONSIVE ── */
+@media(max-width:767px){
+  .benefits-grid{grid-template-columns:1fr}
+  .sports-showcase{grid-template-columns:repeat(2,1fr)}
+  .sports-grid{grid-template-columns:repeat(2,1fr)}
+  .wizard-card{padding:24px}
+  .cta-card{padding:36px 24px}
+  .price-display{font-size:2.25rem}
+  .hero{padding:56px 0}
+}
+@media(max-width:480px){
+  .hero-title{font-size:2.25rem}
+  .wizard-wrap{padding:24px 12px}
+}
+</style>
+</head>
+<body>
+
+<!-- ── PÁGINA 1: LANDING ── -->
+<div id="page-landing" class="page active" style="flex-direction:column">
+  <nav class="nav">
+    <div class="container nav-inner">
+      <div class="brand">
+        <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+          <rect width="36" height="36" rx="6" fill="#F9A825"/>
+          <path d="M18 4L30 10L30 24C30 30 18 34 18 34C18 34 6 30 6 24L6 10Z" fill="#1B5E20"/>
+          <path d="M13 20L18 25L25 16" stroke="#F9A825" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </svg>
+        <span class="brand-name">Seguros Bolívar</span>
+      </div>
+      <div class="badges">
+        <span class="badge">Tienda Digital</span>
+        <span class="badge badge-accent">Microseguro Exclusivo</span>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero" aria-label="Presentación del producto Aventura Segura">
+    <div class="container">
+      <div class="hero-tag">🏅 Nuevo producto digital</div>
+      <h1 class="hero-title">Aventura <span class="hero-accent">Segura</span></h1>
+      <p class="hero-sub">
+        Hasta <strong class="hero-coverage">$20'000.000 COP</strong> en amparo médico
+        para tu deporte favorito. Por el valor de un café al mes, sin cláusulas de permanencia.
+      </p>
+      <button class="btn-primary" onclick="goTo('simulator')"
+        aria-label="Cotizar seguro deportivo en 1 minuto">
+        Cotizar en 1 minuto &rarr;
+      </button>
+      <p class="hero-note">Sin registro previo &middot; 100% digital &middot; En menos de 60 segundos</p>
+    </div>
+    <div class="hero-decor" aria-hidden="true"></div>
+  </section>
+
+  <section class="benefits" aria-label="Beneficios del microseguro">
+    <div class="container">
+      <h2 class="section-title">¿Qué cubre tu póliza?</h2>
+      <p class="section-sub">Diseñado para ciclistas, corredores, senderistas y amantes del gym</p>
+      <div class="benefits-grid">
+        <article class="benefit-card">
+          <div class="benefit-icon" aria-hidden="true">🏥</div>
+          <h3 class="benefit-title">Gastos Médicos hasta $20M COP</h3>
+          <p class="benefit-desc">Cobertura integral de urgencias, cirugías, hospitalización y traslados médicos ocasionados por accidentes en tu práctica deportiva.</p>
+        </article>
+        <article class="benefit-card">
+          <div class="benefit-icon" aria-hidden="true">🆘</div>
+          <h3 class="benefit-title">Asistencia de Rescate Especializado</h3>
+          <p class="benefit-desc">Rescate especializado en montañas, trochas y zonas de difícil acceso. Servicio de emergencia disponible las 24 horas del día.</p>
+        </article>
+        <article class="benefit-card">
+          <div class="benefit-icon" aria-hidden="true">🎒</div>
+          <h3 class="benefit-title">Amparo de Equipo (opcional)</h3>
+          <p class="benefit-desc">Cobertura para robo calificado o daños a tu equipamiento principal: bicicleta, ciclocomputador, kit de running y más.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="sports-section" aria-label="Disciplinas cubiertas">
+    <div class="container">
+      <h2 class="section-title" style="margin-bottom:32px">Para tu disciplina</h2>
+      <div class="sports-showcase">
+        <div class="sport-showcase-item"><span class="sport-showcase-emoji">🚴</span><span class="sport-showcase-label">Ciclismo</span><span class="sport-showcase-sub">Ruta y MTB</span></div>
+        <div class="sport-showcase-item"><span class="sport-showcase-emoji">🏃</span><span class="sport-showcase-label">Running</span><span class="sport-showcase-sub">Asfalto y Trail</span></div>
+        <div class="sport-showcase-item"><span class="sport-showcase-emoji">🏔️</span><span class="sport-showcase-label">Senderismo</span><span class="sport-showcase-sub">Trekking</span></div>
+        <div class="sport-showcase-item"><span class="sport-showcase-emoji">🏋️</span><span class="sport-showcase-label">Gimnasio</span><span class="sport-showcase-sub">Fitness y Crossfit</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section" aria-label="Llamada a la acción">
+    <div class="container">
+      <div class="cta-card">
+        <h2 class="cta-card-title">¿Listo para tu aventura?</h2>
+        <p class="cta-card-text">Calcula tu tarifa en segundos. Desde <strong>$8.000 COP/mes.</strong></p>
+        <button class="btn-primary" style="width:auto;padding:14px 48px"
+          onclick="goTo('simulator')" aria-label="Iniciar cotización">
+          Cotizar en 1 minuto
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p class="footer-text">© 2025 Seguros Bolívar S.A. — Producto en validación de mercado. Vigilado por la Superintendencia Financiera de Colombia.</p>
+    </div>
+  </footer>
+</div>
+
+
+<!-- ── PÁGINA 2: SIMULADOR ── -->
+<div id="page-simulator" class="page" style="flex-direction:column">
+  <nav class="nav">
+    <div class="container nav-inner">
+      <div class="brand">
+        <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+          <rect width="36" height="36" rx="6" fill="#F9A825"/>
+          <path d="M18 4L30 10L30 24C30 30 18 34 18 34C18 34 6 30 6 24L6 10Z" fill="#1B5E20"/>
+          <path d="M13 20L18 25L25 16" stroke="#F9A825" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </svg>
+        <span class="brand-name">Seguros Bolívar</span>
+      </div>
+      <div class="badges">
+        <span class="badge">Tienda Digital</span>
+        <span class="badge badge-accent">Microseguro Exclusivo</span>
+      </div>
+    </div>
+  </nav>
+  <div class="wizard-wrap">
+    <div class="wizard-card">
+      <div class="progress-wrap">
+        <div class="progress-row">
+          <span class="progress-step">Paso 2 de 4</span>
+          <span class="progress-label">Simulador</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" style="width:50%"></div>
+        </div>
+      </div>
+      <h2 style="font-size:1.5rem;font-weight:700;color:#1B5E20;margin-bottom:4px">Simula tu tarifa</h2>
+      <p style="font-size:.9375rem;color:#4a5e4a;margin-bottom:24px">Cuéntanos sobre ti para personalizar tu precio</p>
+
+      <!-- Edad -->
+      <div class="field-group">
+        <label class="field-label" for="age">Edad <span class="req" aria-hidden="true">*</span></label>
+        <input class="field-input" id="age" type="number" min="18" max="70"
+          placeholder="Ingresa tu edad (18–70)"
+          aria-label="Campo de edad en años, rango 18 a 70"
+          oninput="clearError('err-age')" onblur="validateAgeField()"/>
+        <span class="field-error" id="err-age" role="alert" style="display:none"></span>
+      </div>
+
+      <!-- Disciplina -->
+      <div class="field-group">
+        <span class="field-label">Disciplina deportiva <span class="req" aria-hidden="true">*</span></span>
+        <div class="sports-grid" role="group" aria-label="Seleccionar disciplina deportiva" id="sports-grid">
+          <button type="button" class="sport-card" data-sport="gimnasio"
+            onclick="selectSport(this)" aria-label="Seleccionar disciplina Gimnasio" aria-pressed="false">
+            <span class="sport-emoji">🏋️</span><span class="sport-label">Gimnasio</span>
+          </button>
+          <button type="button" class="sport-card" data-sport="running"
+            onclick="selectSport(this)" aria-label="Seleccionar disciplina Running" aria-pressed="false">
+            <span class="sport-emoji">🏃</span><span class="sport-label">Running</span>
+          </button>
+          <button type="button" class="sport-card" data-sport="senderismo"
+            onclick="selectSport(this)" aria-label="Seleccionar disciplina Senderismo" aria-pressed="false">
+            <span class="sport-emoji">🏔️</span><span class="sport-label">Senderismo</span>
+          </button>
+          <button type="button" class="sport-card" data-sport="ciclismo"
+            onclick="selectSport(this)" aria-label="Seleccionar disciplina Ciclismo" aria-pressed="false">
+            <span class="sport-emoji">🚴</span><span class="sport-label">Ciclismo</span>
+          </button>
+        </div>
+        <span class="field-error" id="err-sport" role="alert" style="display:none"></span>
+      </div>
+
+      <!-- Ciudad -->
+      <div class="field-group">
+        <label class="field-label" for="city">Ciudad <span class="req" aria-hidden="true">*</span></label>
+        <select class="field-input city-select" id="city"
+          aria-label="Seleccionar ciudad donde practicas deporte"
+          onchange="clearError('err-city')">
+          <option value="" disabled selected>Selecciona tu ciudad</option>
+          <option>Bogotá</option><option>Medellín</option><option>Cali</option>
+          <option>Manizales</option><option>Bucaramanga</option>
+          <option>Barranquilla</option><option>Pereira</option><option>Cúcuta</option>
+        </select>
+        <span class="field-error" id="err-city" role="alert" style="display:none"></span>
+      </div>
+
+      <button class="btn-secondary btn-full" onclick="submitSimulator()"
+        aria-label="Calcular tarifa personalizada de seguro deportivo" style="margin-bottom:12px">
+        Ver mi tarifa personalizada &rarr;
+      </button>
+      <button class="btn-outline btn-full" onclick="goTo('landing')"
+        aria-label="Volver a la página de inicio">
+        &larr; Volver
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ── PÁGINA 3: LEAD FORM ── -->
+<div id="page-lead" class="page" style="flex-direction:column">
+  <nav class="nav">
+    <div class="container nav-inner">
+      <div class="brand">
+        <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+          <rect width="36" height="36" rx="6" fill="#F9A825"/>
+          <path d="M18 4L30 10L30 24C30 30 18 34 18 34C18 34 6 30 6 24L6 10Z" fill="#1B5E20"/>
+          <path d="M13 20L18 25L25 16" stroke="#F9A825" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </svg>
+        <span class="brand-name">Seguros Bolívar</span>
+      </div>
+      <div class="badges">
+        <span class="badge">Tienda Digital</span>
+        <span class="badge badge-accent">Microseguro Exclusivo</span>
+      </div>
+    </div>
+  </nav>
+  <div class="wizard-wrap">
+    <div class="wizard-card">
+      <div class="progress-wrap">
+        <div class="progress-row">
+          <span class="progress-step">Paso 3 de 4</span>
+          <span class="progress-label">Datos</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" style="width:75%"></div>
+        </div>
+      </div>
+
+      <!-- Precio revelado -->
+      <div class="price-box">
+        <p class="price-label-sm">Tu tarifa estimada mensual</p>
+        <p class="price-display" id="price-display">—</p>
+        <div class="price-tags" id="price-tags"></div>
+      </div>
+
+      <h2 style="font-size:1.5rem;font-weight:700;color:#1B5E20;margin-bottom:4px">Completa tu pre-registro</h2>
+      <p style="font-size:.875rem;color:#4a5e4a;margin-bottom:20px;line-height:1.7">
+        Un asesor de Seguros Bolívar se comunicará contigo para finalizar la contratación.
+      </p>
+
+      <div class="field-group">
+        <label class="field-label" for="lf-name">Nombre Completo</label>
+        <input class="field-input" id="lf-name" type="text" maxlength="100"
+          placeholder="Ej: Juan Camilo Pérez"
+          aria-label="Nombre completo del deportista"
+          oninput="clearError('err-name')" onblur="validateNameField()"/>
+        <span class="field-error" id="err-name" role="alert" style="display:none"></span>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="lf-email">Correo Electrónico</label>
+        <input class="field-input" id="lf-email" type="email" maxlength="100"
+          placeholder="nombre@correo.com"
+          aria-label="Correo electrónico de contacto"
+          oninput="clearError('err-email')" onblur="validateEmailField()"/>
+        <span class="field-error" id="err-email" role="alert" style="display:none"></span>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label" for="lf-phone">Número de Celular</label>
+        <input class="field-input" id="lf-phone" type="tel" maxlength="10"
+          placeholder="3001234567" inputmode="numeric"
+          aria-label="Número de celular colombiano de 10 dígitos"
+          oninput="clearError('err-phone')" onblur="validatePhoneField()"/>
+        <span class="field-error" id="err-phone" role="alert" style="display:none"></span>
+      </div>
+
+      <div class="coverage-note">
+        🛡️&nbsp; Cobertura incluida: <strong>Gastos médicos $20'000.000 COP</strong> + Asistencia de rescate
+      </div>
+
+      <button class="btn-primary btn-full" onclick="submitLead()"
+        aria-label="Confirmar interés y enviar pre-registro" style="margin-bottom:12px">
+        Confirmar mi interés (Pre-Registro Seguro)
+      </button>
+      <button class="btn-outline btn-full" onclick="goTo('simulator')"
+        aria-label="Volver al simulador">
+        &larr; Modificar datos
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ── PÁGINA 4: SUCCESS ── -->
+<div id="page-success" class="page" style="flex-direction:column">
+  <nav class="nav">
+    <div class="container nav-inner">
+      <div class="brand">
+        <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+          <rect width="36" height="36" rx="6" fill="#F9A825"/>
+          <path d="M18 4L30 10L30 24C30 30 18 34 18 34C18 34 6 30 6 24L6 10Z" fill="#1B5E20"/>
+          <path d="M13 20L18 25L25 16" stroke="#F9A825" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+        </svg>
+        <span class="brand-name">Seguros Bolívar</span>
+      </div>
+      <div class="badges">
+        <span class="badge">Tienda Digital</span>
+        <span class="badge badge-accent">Microseguro Exclusivo</span>
+      </div>
+    </div>
+  </nav>
+  <div class="wizard-wrap">
+    <div class="wizard-card" style="display:flex;flex-direction:column;gap:20px">
+      <div class="progress-wrap">
+        <div class="progress-row">
+          <span class="progress-step">Paso 4 de 4</span>
+          <span class="progress-label">Confirmación</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" style="width:100%"></div>
+        </div>
+      </div>
+
+      <div style="text-align:center">
+        <div class="success-check" aria-hidden="true">✓</div>
+        <p class="success-label">¡Pre-registro exitoso!</p>
+      </div>
+
+      <div style="text-align:center">
+        <h1 class="quote-id" id="success-quote-id">SB-AVENTURA-00000</h1>
+        <p class="quote-note">Guarda este número como referencia de tu cotización</p>
+      </div>
+
+      <div class="success-price-box">
+        <span class="success-price-label">Tu tarifa mensual</span>
+        <span class="success-price" id="success-price">—</span>
+      </div>
+
+      <div class="summary-box">
+        <p class="summary-title">Resumen de tu cotización</p>
+        <dl class="summary-grid" id="success-summary"></dl>
+      </div>
+
+      <div class="coverages-box">
+        <p class="coverages-title">Coberturas incluidas</p>
+        <div class="coverage-item"><span class="coverage-check">✓</span><span>Gastos médicos hasta $20'000.000 COP</span></div>
+        <div class="coverage-item"><span class="coverage-check">✓</span><span>Asistencia de rescate especializado</span></div>
+        <div class="coverage-item" id="coverage-equipment" style="display:none">
+          <span class="coverage-check">✓</span><span>Cobertura de equipo deportivo</span>
+        </div>
+      </div>
+
+      <div class="contact-note">
+        📧&nbsp; Un asesor de Seguros Bolívar se comunicará contigo al correo
+        <strong id="contact-email"></strong> y al celular
+        <strong id="contact-phone"></strong> en las próximas <strong>24 horas hábiles</strong>.
+      </div>
+
+      <button class="btn-outline btn-full" style="border-color:#1B5E20;color:#1B5E20"
+        onclick="resetAll()" aria-label="Volver al inicio e iniciar nueva cotización">
+        &#8635; Nueva cotización
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+// ── ESTADO ────────────────────────────────────────────────────────────────
+var state = { age:null, sport:null, city:null, estimatedPrice:null, lead:null, quoteId:null };
+
+// ── PRICING ENGINE ─────────────────────────────────────────────────────────
+var SPORTS = {
+  gimnasio:   { label:'Gimnasio',   basePrice:8000,  riskFactor:0.9 },
+  running:    { label:'Running',    basePrice:9000,  riskFactor:1.0 },
+  senderismo: { label:'Senderismo', basePrice:10000, riskFactor:1.1 },
+  ciclismo:   { label:'Ciclismo',   basePrice:11000, riskFactor:1.2 }
+};
+function calcPremium(age, sport) {
+  var s = SPORTS[sport]; if (!s) return 12000;
+  var f = age < 25 ? 0.95 : age > 45 ? 1.25 : 1.0;
+  return Math.max(8000, Math.min(15000, Math.round(s.basePrice * s.riskFactor * f)));
+}
+function fmtPrice(p) { return '$' + p.toLocaleString('es-CO') + ' COP/mes'; }
+function genId() { return 'SB-AVENTURA-' + ('00000' + Math.floor(Math.random()*100000)).slice(-5); }
+
+// ── NAVEGACIÓN ─────────────────────────────────────────────────────────────
+var PAGES = ['landing','simulator','lead','success'];
+function goTo(name) {
+  PAGES.forEach(function(p){
+    var el = document.getElementById('page-' + p);
+    if (el) { el.classList.remove('active'); }
+  });
+  var target = document.getElementById('page-' + name);
+  if (target) { target.classList.add('active'); window.scrollTo({top:0,behavior:'smooth'}); }
+}
+
+// ── SPORT CARD ─────────────────────────────────────────────────────────────
+function selectSport(btn) {
+  document.querySelectorAll('.sport-card').forEach(function(c){
+    c.classList.remove('selected'); c.setAttribute('aria-pressed','false');
+  });
+  btn.classList.add('selected'); btn.setAttribute('aria-pressed','true');
+  state.sport = btn.getAttribute('data-sport');
+  clearError('err-sport');
+}
+
+// ── VALIDACIONES ───────────────────────────────────────────────────────────
+function showError(id, msg) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = msg; el.style.display = 'block';
+  var input = el.previousElementSibling;
+  if (input && input.tagName !== 'SPAN') input.classList.add('error');
+}
+function clearError(id) {
+  var el = document.getElementById(id);
+  if (!el) return;
+  el.textContent = ''; el.style.display = 'none';
+  var input = el.previousElementSibling;
+  if (input) input.classList.remove('error');
+}
+
+function validateAgeField() {
+  var v = document.getElementById('age').value;
+  if (!v || !Number.isInteger(+v) || +v < 18 || +v > 70) {
+    showError('err-age','La edad debe ser un número entero entre 18 y 70 años'); return false;
+  }
+  clearError('err-age'); return true;
+}
+function validateNameField() {
+  var v = (document.getElementById('lf-name').value || '').trim();
+  if (v.length < 3) {
+    showError('err-name','El nombre debe tener al menos 3 caracteres'); return false;
+  }
+  clearError('err-name'); return true;
+}
+function validateEmailField() {
+  var v = (document.getElementById('lf-email').value || '').trim();
+  var parts = v.split('@');
+  if (parts.length !== 2 || !parts[0] || !parts[1] || parts[1].indexOf('.') === -1) {
+    showError('err-email','Ingresa un correo electrónico válido (ejemplo: nombre@dominio.com)'); return false;
+  }
+  clearError('err-email'); return true;
+}
+function validatePhoneField() {
+  var v = (document.getElementById('lf-phone').value || '').trim();
+  if (!/^3[0-9]{9}$/.test(v)) {
+    showError('err-phone','El celular debe tener 10 dígitos y comenzar por 3 (ejemplo: 3001234567)'); return false;
+  }
+  clearError('err-phone'); return true;
+}
+
+// ── SUBMIT SIMULADOR ───────────────────────────────────────────────────────
+function submitSimulator() {
+  var ok = true;
+  if (!validateAgeField()) ok = false;
+  if (!state.sport) { showError('err-sport','Selecciona una disciplina deportiva'); ok = false; }
+  var city = document.getElementById('city').value;
+  if (!city) { showError('err-city','Selecciona tu ciudad'); ok = false; }
+  if (!ok) return;
+
+  state.age = +document.getElementById('age').value;
+  state.city = city;
+  state.estimatedPrice = calcPremium(state.age, state.sport);
+
+  // Preparar página 3
+  document.getElementById('price-display').textContent = fmtPrice(state.estimatedPrice);
+  var tags = document.getElementById('price-tags');
+  tags.innerHTML = '';
+  [SPORTS[state.sport] && SPORTS[state.sport].label, city, state.age + ' años']
+    .filter(Boolean).forEach(function(t){
+      var span = document.createElement('span');
+      span.className = 'price-tag'; span.textContent = t; tags.appendChild(span);
+    });
+
+  goTo('lead');
+}
+
+// ── SUBMIT LEAD ────────────────────────────────────────────────────────────
+function submitLead() {
+  var ok = true;
+  if (!validateNameField()) ok = false;
+  if (!validateEmailField()) ok = false;
+  if (!validatePhoneField()) ok = false;
+  if (!ok) return;
+
+  state.lead = {
+    name:  document.getElementById('lf-name').value.trim(),
+    email: document.getElementById('lf-email').value.trim(),
+    phone: document.getElementById('lf-phone').value.trim(),
+    age:   state.age, sport: state.sport, city: state.city,
+    estimatedPrice: state.estimatedPrice,
+    coverage: "$20'000.000 COP", interested: true
+  };
+  state.quoteId = genId();
+
+  // Rellenar pantalla de éxito
+  document.getElementById('success-quote-id').textContent = state.quoteId;
+  document.getElementById('success-price').textContent = fmtPrice(state.estimatedPrice);
+  document.getElementById('contact-email').textContent = ' ' + state.lead.email + ' ';
+  document.getElementById('contact-phone').textContent = ' ' + state.lead.phone;
+
+  var summary = document.getElementById('success-summary');
+  summary.innerHTML = '';
+  var items = [
+    ['Disciplina', SPORTS[state.sport] ? SPORTS[state.sport].label : state.sport],
+    ['Ciudad', state.city], ['Edad', state.age + ' años']
+  ];
+  items.forEach(function(item){
+    summary.innerHTML += '<dt class="summary-key">' + item[0] + '</dt><dd class="summary-val">' + item[1] + '</dd>';
+  });
+
+  var eq = document.getElementById('coverage-equipment');
+  eq.style.display = (state.sport === 'ciclismo' || state.sport === 'senderismo') ? 'flex' : 'none';
+
+  goTo('success');
+}
+
+// ── RESET ──────────────────────────────────────────────────────────────────
+function resetAll() {
+  state = { age:null, sport:null, city:null, estimatedPrice:null, lead:null, quoteId:null };
+  document.getElementById('age').value = '';
+  document.getElementById('city').value = '';
+  document.getElementById('lf-name').value = '';
+  document.getElementById('lf-email').value = '';
+  document.getElementById('lf-phone').value = '';
+  document.querySelectorAll('.sport-card').forEach(function(c){
+    c.classList.remove('selected'); c.setAttribute('aria-pressed','false');
+  });
+  ['err-age','err-sport','err-city','err-name','err-email','err-phone'].forEach(clearError);
+  goTo('landing');
+}
+</script>
+</body>
+</html>

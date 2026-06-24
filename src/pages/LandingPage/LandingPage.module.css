@@ -1,0 +1,312 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* ── Nav ── */
+.nav {
+  background: var(--color-primary);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: var(--nav-height);
+  display: flex;
+  align-items: center;
+  box-shadow: var(--shadow-md);
+}
+
+.navInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--spacing-sm);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.logo {
+  height: 36px;
+  width: auto;
+}
+
+.brandName {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-on-primary);
+  letter-spacing: -0.02em;
+}
+
+.badges {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+}
+
+.badge {
+  padding: var(--spacing-xs) var(--spacing-md);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  background: rgba(255,255,255,.15);
+  color: var(--color-text-on-primary);
+  letter-spacing: 0.03em;
+  border: 1px solid rgba(255,255,255,.25);
+}
+
+.badgeAccent {
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
+  border-color: var(--color-accent-dark);
+}
+
+/* ── Hero ── */
+.hero {
+  background: linear-gradient(160deg, var(--color-primary) 0%, var(--color-primary-dark) 100%);
+  color: var(--color-text-on-primary);
+  padding: var(--spacing-3xl) 0;
+  position: relative;
+  overflow: hidden;
+}
+
+.heroContent {
+  position: relative;
+  z-index: 1;
+  max-width: 680px;
+}
+
+.heroTag {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--spacing-xs) var(--spacing-md);
+  background: rgba(249,168,37,.2);
+  border: 1px solid rgba(249,168,37,.4);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-sm);
+  color: var(--color-accent-light);
+  font-weight: var(--font-weight-medium);
+  margin-bottom: var(--spacing-lg);
+}
+
+.heroTitle {
+  font-size: clamp(var(--font-size-3xl), 7vw, var(--font-size-display));
+  font-weight: var(--font-weight-black);
+  line-height: 1.1;
+  margin-bottom: var(--spacing-lg);
+  color: var(--color-text-on-primary);
+}
+
+.heroTitleAccent {
+  color: var(--color-accent);
+}
+
+.heroSubtitle {
+  font-size: var(--font-size-md);
+  line-height: var(--line-height-relaxed);
+  color: rgba(255,255,255,.87);
+  margin-bottom: var(--spacing-xl);
+  max-width: 560px;
+}
+
+.heroCoverage {
+  color: var(--color-accent);
+  font-size: var(--font-size-lg);
+}
+
+.heroCta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-md);
+}
+
+.ctaButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md) var(--spacing-2xl);
+  background: var(--color-accent);
+  color: var(--color-text-on-accent);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-md);
+  font-weight: var(--font-weight-bold);
+  border: none;
+  cursor: pointer;
+  transition:
+    background var(--transition-fast),
+    transform var(--transition-fast),
+    box-shadow var(--transition-fast);
+  box-shadow: 0 4px 16px rgba(249,168,37,.4);
+  letter-spacing: 0.01em;
+}
+
+.ctaButton:hover {
+  background: var(--color-accent-dark);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(249,168,37,.5);
+}
+
+.ctaButton:active {
+  transform: translateY(0);
+}
+
+.ctaArrow {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.ctaNote {
+  font-size: var(--font-size-sm);
+  color: rgba(255,255,255,.65);
+}
+
+.heroDecor {
+  position: absolute;
+  right: -120px;
+  top: -80px;
+  width: 500px;
+  height: 500px;
+  border-radius: var(--radius-full);
+  background: radial-gradient(circle, rgba(249,168,37,.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+
+/* ── Benefits ── */
+.benefits {
+  padding: var(--spacing-3xl) 0;
+  background: var(--color-surface-alt);
+}
+
+.benefitsHeader {
+  text-align: center;
+  margin-bottom: var(--spacing-2xl);
+}
+
+.benefitsTitle {
+  font-size: var(--font-size-2xl);
+  color: var(--color-primary);
+  margin-bottom: var(--spacing-sm);
+}
+
+.benefitsSubtitle {
+  font-size: var(--font-size-base);
+  color: var(--color-text-secondary);
+}
+
+.benefitsGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--spacing-xl);
+}
+
+@media (max-width: 900px) {
+  .benefitsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 767px) {
+  .benefitsGrid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ── Sports ── */
+.sports {
+  padding: var(--spacing-2xl) 0;
+  background: var(--color-primary);
+}
+
+.sportsTitle {
+  text-align: center;
+  color: var(--color-text-on-primary);
+  font-size: var(--font-size-xl);
+  margin-bottom: var(--spacing-xl);
+}
+
+.sportsGrid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--spacing-lg);
+}
+
+@media (max-width: 767px) {
+  .sportsGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.sportItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--spacing-xs);
+  padding: var(--spacing-lg);
+  background: rgba(255,255,255,.1);
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(255,255,255,.2);
+}
+
+.sportEmoji {
+  font-size: 2rem;
+}
+
+.sportLabel {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-on-primary);
+}
+
+.sportSub {
+  font-size: var(--font-size-xs);
+  color: rgba(255,255,255,.7);
+  text-align: center;
+}
+
+/* ── CTA final ── */
+.ctaSection {
+  padding: var(--spacing-3xl) 0;
+  background: var(--color-surface-alt);
+}
+
+.ctaCard {
+  background: linear-gradient(135deg, var(--color-primary), var(--color-primary-light));
+  border-radius: var(--radius-xl);
+  padding: var(--spacing-3xl);
+  text-align: center;
+  color: var(--color-text-on-primary);
+  box-shadow: var(--shadow-lg);
+}
+
+.ctaCardTitle {
+  font-size: var(--font-size-2xl);
+  margin-bottom: var(--spacing-sm);
+  color: var(--color-text-on-primary);
+}
+
+.ctaCardText {
+  font-size: var(--font-size-md);
+  color: rgba(255,255,255,.87);
+  margin-bottom: var(--spacing-xl);
+}
+
+/* ── Footer ── */
+.footer {
+  background: var(--color-primary-dark);
+  padding: var(--spacing-lg) 0;
+  margin-top: auto;
+}
+
+.footerText {
+  font-size: var(--font-size-xs);
+  color: rgba(255,255,255,.6);
+  text-align: center;
+  line-height: var(--line-height-relaxed);
+}
